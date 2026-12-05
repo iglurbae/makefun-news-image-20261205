@@ -296,6 +296,23 @@ function f16Panel(cv: Canvas, x: number, y: number, w: number, h: number): void 
   // Lead: a US F-16 goes down near the Strait of Hormuz; the pilot comes down by
   // parachute and a drone boat races in to recover him.
   cv.vGradient(x, y, w, h, [86, 128, 170], [196, 214, 226]);
+  // sun and cloud banks fill the sky so the scene reads at thumbnail size
+  cv.circle(x + 92, y + 30, 17, [252, 228, 150]);
+  cv.circle(x + 92, y + 30, 12, [252, 240, 190]);
+  const cloud = (cx: number, cy: number, s: number): void => {
+    for (const [ox, oy, r] of [
+      [0, 0, 16],
+      [-18, 4, 12],
+      [18, 4, 12],
+      [-8, -6, 11],
+      [9, -5, 10],
+    ] as Array<[number, number, number]>)
+      cv.circle(cx + Math.round(ox * s), cy + Math.round(oy * s), Math.round(r * s), [238, 242, 246]);
+  };
+  cloud(x + 240, y + 26, 1.1);
+  cloud(x + 470, y + 18, 0.9);
+  cloud(x + 700, y + 30, 1.2);
+  cloud(x + 860, y + 16, 0.8);
   const wl = y + h - 40;
   cv.vGradient(x, wl, w, 40, [22, 62, 92], [9, 36, 60]);
   for (let i = 0; i < 60; i++) {
@@ -317,14 +334,14 @@ function f16Panel(cv: Canvas, x: number, y: number, w: number, h: number): void 
   cv.fillRect(tx, wl - 14, 120, 12, [52, 54, 60]);
   cv.fillRect(tx + 96, wl - 26, 16, 12, [52, 54, 60]);
   cv.fillRect(tx + 10, wl - 20, 30, 6, [70, 72, 80]);
-  // the falling F-16, upper right, trailing smoke
-  const jx = x + Math.round(w * 0.62);
-  const jy = y + 48;
+  // the falling F-16, upper right, trailing smoke — drawn large so it reads small
+  const jx = x + Math.round(w * 0.6);
+  const jy = y + 60;
   for (let s = 0; s <= 26; s++) {
     const t = s / 26;
-    const px = x + Math.round(w * 0.28) + (jx - x - Math.round(w * 0.28)) * t;
-    const py = y + 14 + (jy - y - 14) * t + 16 * Math.sin(t * Math.PI * 0.6);
-    const pr = Math.round(3 + 9 * t);
+    const px = x + Math.round(w * 0.24) + (jx - x - Math.round(w * 0.24)) * t;
+    const py = y + 16 + (jy - y - 16) * t + 18 * Math.sin(t * Math.PI * 0.6);
+    const pr = Math.round(4 + 12 * t);
     for (let yy = Math.round(py) - pr; yy <= Math.round(py) + pr; yy++)
       for (let xx = Math.round(px) - pr; xx <= Math.round(px) + pr; xx++) {
         const d = Math.sqrt((xx - px) * (xx - px) + (yy - py) * (yy - py));
@@ -333,58 +350,58 @@ function f16Panel(cv: Canvas, x: number, y: number, w: number, h: number): void 
   }
   cv.polygon(
     [
-      [jx - 66, jy - 10],
-      [jx + 40, jy + 10],
-      [jx + 66, jy + 20],
-      [jx + 40, jy + 28],
-      [jx - 66, jy + 8],
+      [jx - 86, jy - 13],
+      [jx + 52, jy + 13],
+      [jx + 86, jy + 26],
+      [jx + 52, jy + 36],
+      [jx - 86, jy + 10],
     ],
     [88, 94, 104],
   );
   cv.polygon(
     [
-      [jx - 14, jy + 6],
-      [jx + 16, jy + 44],
-      [jx + 30, jy + 40],
-      [jx + 10, jy + 4],
+      [jx - 18, jy + 8],
+      [jx + 21, jy + 57],
+      [jx + 39, jy + 52],
+      [jx + 13, jy + 5],
     ],
     [64, 70, 80],
   );
   cv.polygon(
     [
-      [jx - 66, jy - 10],
-      [jx - 86, jy - 34],
-      [jx - 60, jy - 6],
+      [jx - 86, jy - 13],
+      [jx - 112, jy - 44],
+      [jx - 78, jy - 8],
     ],
     [64, 70, 80],
   );
-  cv.star(jx - 26, jy + 6, 9, WHITE);
-  cv.circle(jx - 26, jy + 6, 4, [30, 60, 170]);
-  cv.fillRect(jx + 22, jy + 12, 18, 7, [28, 40, 64]);
-  for (let i = 0; i < 14; i++) {
-    const fx = jx - 74 - Math.round(rr(0, 26));
-    const fy = jy + Math.round(rr(-6, 8));
-    cv.fillRect(fx, fy, Math.round(rr(6, 14)), 3, FIRE);
+  cv.star(jx - 34, jy + 8, 12, WHITE);
+  cv.circle(jx - 34, jy + 8, 5, [30, 60, 170]);
+  cv.fillRect(jx + 29, jy + 16, 23, 9, [28, 40, 64]);
+  for (let i = 0; i < 16; i++) {
+    const fx = jx - 96 - Math.round(rr(0, 34));
+    const fy = jy + Math.round(rr(-8, 10));
+    cv.fillRect(fx, fy, Math.round(rr(8, 18)), 4, FIRE);
   }
-  cv.circle(jx - 70, jy, 8, FIRE_HOT);
+  cv.circle(jx - 91, jy, 10, FIRE_HOT);
   // pilot under parachute, centre-left
-  const px = x + Math.round(w * 0.42);
-  const py = y + 56;
+  const px = x + Math.round(w * 0.4);
+  const py = y + 62;
   cv.polygon(
     [
-      [px - 34, py],
-      [px + 34, py],
-      [px + 22, py - 16],
-      [px - 22, py - 16],
+      [px - 44, py],
+      [px + 44, py],
+      [px + 28, py - 21],
+      [px - 28, py - 21],
     ],
     [240, 120, 40],
   );
-  cv.fillRect(px - 34, py - 4, 68, 4, [200, 84, 28]);
-  cv.line(px - 30, py, px - 4, py + 24, INK, 2);
-  cv.line(px + 30, py, px + 4, py + 24, INK, 2);
-  cv.line(px, py - 14, px, py + 24, INK, 2);
-  cv.circle(px, py + 28, 6, [214, 176, 146]);
-  cv.fillRect(px - 5, py + 33, 10, 15, [52, 56, 66]);
+  cv.fillRect(px - 44, py - 5, 88, 5, [200, 84, 28]);
+  cv.line(px - 39, py, px - 5, py + 30, INK, 2);
+  cv.line(px + 39, py, px + 5, py + 30, INK, 2);
+  cv.line(px, py - 18, px, py + 30, INK, 2);
+  cv.circle(px, py + 35, 7, [214, 176, 146]);
+  cv.fillRect(px - 6, py + 41, 12, 18, [52, 56, 66]);
   // drone rescue boat below the pilot
   const bx = px - 30;
   const by = wl - 8;
@@ -621,67 +638,46 @@ function minePanel(cv: Canvas, x: number, y: number, w: number, h: number): void
   cv.frame(x, y, w, h, INK, 2);
 }
 
-function faaPanel(cv: Canvas, x: number, y: number, w: number, h: number): void {
-  // Grounded: airliners parked nose to tail under a storm sky, tower dark.
-  cv.vGradient(x, y, w, h, [70, 80, 104], [150, 156, 168]);
-  for (let i = 0; i < 30; i++) {
-    const rx = x + Math.round(rr(4, w - 4));
-    const ry = y + Math.round(rr(2, h - 26));
-    cv.line(rx, ry, rx - 3, ry + 9, [190, 200, 214], 1);
-  }
+function executionPanel(cv: Canvas, x: number, y: number, w: number, h: number): void {
+  // Fort Hood shooter Nidal Hasan: the execution chamber at 1pm CT — a gurney
+  // under a wall clock stopped at one, a lit doorway at the side.
+  cv.vGradient(x, y, w, h, [44, 46, 54], [66, 66, 72]);
   const ground = y + h;
-  cv.fillRect(x, ground - 16, w, 16, [84, 84, 88]);
-  // control tower, right, lights out
-  cv.fillRect(x + w - 44, ground - 66, 12, 50, [150, 150, 156]);
-  cv.fillRect(x + w - 54, ground - 80, 32, 14, [110, 114, 124]);
-  cv.fillRect(x + w - 50, ground - 77, 24, 7, [30, 34, 44]);
-  // two parked airliners
-  const plane = (px: number, py: number, tail: RGB): void => {
-    cv.polygon(
-      [
-        [px - 62, py],
-        [px + 42, py - 5],
-        [px + 64, py + 1],
-        [px + 42, py + 8],
-        [px - 62, py + 10],
-      ],
-      WHITE,
-    );
-    cv.polygon(
-      [
-        [px - 62, py],
-        [px - 80, py - 20],
-        [px - 66, py + 1],
-      ],
-      tail,
-    );
-    cv.polygon(
-      [
-        [px - 4, py + 6],
-        [px + 18, py + 24],
-        [px + 28, py + 6],
-      ],
-      [180, 184, 190],
-    );
-    for (let i = 0; i < 7; i++) cv.fillRect(px - 46 + i * 12, py + 1, 6, 4, NAVY);
-    cv.fillRect(px + 46, py + 1, 10, 4, NAVY);
-    cv.fillRect(px - 30, py + 10, 4, 8, [60, 60, 64]);
-    cv.fillRect(px + 26, py + 10, 4, 8, [60, 60, 64]);
-  };
-  plane(x + 96, ground - 34, [200, 40, 40]);
-  plane(x + 196, ground - 30, [30, 60, 170]);
-  // lightning bolt
-  cv.polygon(
-    [
-      [x + 40, y + 6],
-      [x + 26, y + 30],
-      [x + 36, y + 30],
-      [x + 24, y + 52],
-      [x + 44, y + 26],
-      [x + 34, y + 26],
-    ],
-    YELLOW,
-  );
+  cv.fillRect(x, ground - 12, w, 12, [52, 52, 58]);
+  // curtain seams across the back wall
+  for (let cxp = x + 18; cxp < x + w - 60; cxp += 26) cv.fillRect(cxp, y + 6, 2, h - 18, [56, 56, 64]);
+  // doorway with light spilling out, right
+  cv.fillRect(x + w - 52, y + 16, 34, h - 28, [30, 30, 36]);
+  cv.fillRect(x + w - 52, y + 16, 3, h - 28, [252, 230, 170]);
+  cv.fillRect(x + w - 21, y + 16, 3, h - 28, [252, 230, 170]);
+  cv.circle(x + w - 28, y + Math.round(h / 2), 3, [252, 230, 170]);
+  // wall clock showing one o'clock, upper left
+  const kx = x + 46;
+  const ky = y + 30;
+  cv.circle(kx, ky, 20, WHITE);
+  cv.ring(kx, ky, 20, INK, 3);
+  for (let i = 0; i < 12; i++) {
+    const a = (i * Math.PI) / 6;
+    cv.set(Math.round(kx + 15 * Math.sin(a)), Math.round(ky - 15 * Math.cos(a)), INK);
+  }
+  cv.line(kx, ky, kx, ky - 14, INK, 2); // minute hand at 12
+  cv.line(kx, ky, kx + 5, ky - 8, RED, 3); // hour hand at 1
+  cv.circle(kx, ky, 2, INK);
+  // gurney centre: bed, straps, pillow, wheels
+  const gy = ground - 34;
+  cv.fillRect(x + 92, gy, 150, 8, [206, 208, 212]);
+  cv.fillRect(x + 92, gy, 150, 3, [226, 228, 232]);
+  cv.fillRect(x + 100, gy - 6, 26, 6, WHITE); // pillow
+  for (const sx of [x + 140, x + 176, x + 212]) cv.fillRect(sx, gy - 2, 6, 12, [120, 40, 40]); // straps
+  cv.fillRect(x + 104, gy + 8, 6, 14, [90, 92, 98]);
+  cv.fillRect(x + 222, gy + 8, 6, 14, [90, 92, 98]);
+  cv.circle(x + 107, gy + 24, 4, [30, 30, 34]);
+  cv.circle(x + 225, gy + 24, 4, [30, 30, 34]);
+  // IV stand beside the gurney
+  cv.fillRect(x + 256, gy - 40, 3, 62, [150, 152, 158]);
+  cv.fillRect(x + 248, gy - 40, 20, 3, [150, 152, 158]);
+  cv.fillRect(x + 262, gy - 37, 9, 14, [220, 232, 240]);
+  cv.line(x + 266, gy - 23, x + 230, gy - 2, [220, 232, 240], 1);
   cv.frame(x, y, w, h, INK, 2);
 }
 
@@ -862,10 +858,10 @@ drawText(cv, 'EUROPE', aX(0), aY + aH + 6, 2, RED, 1);
 drawText(cv, 'ASIA', aX(1), aY + aH + 6, 2, RED, 1);
 drawText(cv, 'ASIA', aX(2), aY + aH + 6, 2, RED, 1);
 drawText(cv, 'MISSILES HIT KYIV', aX(0), aY + aH + 24, 3, INK, 0);
-drawText(cv, 'PAPUA: 60+ DEAD', aX(1), aY + aH + 24, 3, INK, 0);
+drawText(cv, 'PAPUA: 64 DEAD', aX(1), aY + aH + 24, 3, INK, 0);
 drawText(cv, 'TUNNEL FIRE: 26 DEAD', aX(2), aY + aH + 24, 3, INK, 0);
-drawText(cv, 'ENVOYS HEAD TO MOSCOW', aX(0), aY + aH + 50, 2, INK_SOFT, 1);
-drawText(cv, 'THOUSANDS DISPLACED', aX(1), aY + aH + 50, 2, INK_SOFT, 1);
+drawText(cv, 'BLOCKS HIT OVERNIGHT', aX(0), aY + aH + 50, 2, INK_SOFT, 1);
+drawText(cv, '11,000 DISPLACED', aX(1), aY + aH + 50, 2, INK_SOFT, 1);
 drawText(cv, 'TRUCK BLAZE IN FUJIAN', aX(2), aY + aH + 50, 2, INK_SOFT, 1);
 cv.fillRect(44, 606, W - 88, 2, RULE);
 
@@ -874,16 +870,16 @@ const bY = 614;
 const bH = 96;
 boltonPanel(cv, 44, bY, colW, bH);
 minePanel(cv, 44 + colW + 16, bY, colW, bH);
-faaPanel(cv, 44 + (colW + 16) * 2, bY, colW, bH);
+executionPanel(cv, 44 + (colW + 16) * 2, bY, colW, bH);
 drawText(cv, 'UNITED STATES', aX(0), bY + bH + 6, 2, RED, 1);
 drawText(cv, 'ASIA', aX(1), bY + bH + 6, 2, RED, 1);
 drawText(cv, 'UNITED STATES', aX(2), bY + bH + 6, 2, RED, 1);
 drawText(cv, 'BOLTON JAILED', aX(0), bY + bH + 24, 3, INK, 0);
 drawText(cv, 'MINE HOSTAGES', aX(1), bY + bH + 24, 3, INK, 0);
-drawText(cv, 'FAA GROUNDS FLIGHTS', aX(2), bY + bH + 24, 3, INK, 0);
+drawText(cv, 'HASAN EXECUTION', aX(2), bY + bH + 24, 3, INK, 0);
 drawText(cv, '6 MONTHS, SECRETS CASE', aX(0), bY + bH + 50, 2, INK_SOFT, 1);
 drawText(cv, 'ARMED MEN SEIZE CAMP', aX(1), bY + bH + 50, 2, INK_SOFT, 1);
-drawText(cv, 'STORMS CUT POWER TO 800K', aX(2), bY + bH + 50, 2, INK_SOFT, 1);
+drawText(cv, 'SET FOR 1PM CT TODAY', aX(2), bY + bH + 50, 2, INK_SOFT, 1);
 cv.fillRect(44, 788, W - 88, 2, RULE);
 
 // row C: four mini columns
@@ -895,21 +891,20 @@ aiPanel(cv, 44 + miniW + 16, cY, miniW, cH);
 hkPanel(cv, 44 + (miniW + 16) * 2, cY, miniW, cH);
 nvidiaPanel(cv, 44 + (miniW + 16) * 3, cY, miniW, cH);
 const cX = (i: number): number => 44 + (miniW + 16) * i + miniW / 2;
-drawText(cv, 'INDIA RAISES RATES', cX(0), cY + cH + 6, 2, INK, 0);
-drawText(cv, 'KING AI RULES', cX(1), cY + cH + 6, 2, INK, 0);
-drawText(cv, 'CHOI CASE: 3 GUILTY', cX(2), cY + cH + 6, 2, INK, 0);
-drawText(cv, 'NVIDIA CHIEF GRILLED', cX(3), cY + cH + 6, 2, INK, 0);
-drawText(cv, 'REPO UP TO 6%', cX(0), cY + cH + 24, 2, INK_SOFT, 0);
-drawText(cv, 'TECH LEADERS SIGN', cX(1), cY + cH + 24, 2, INK_SOFT, 0);
-drawText(cv, 'HONG KONG VERDICT', cX(2), cY + cH + 24, 2, INK_SOFT, 0);
-drawText(cv, 'WILLFUL BLINDNESS', cX(3), cY + cH + 24, 2, INK_SOFT, 0);
-cv.fillRect(44, 902, W - 88, 2, RULE);
+drawText(cv, 'INDIA RATES UP', cX(0), cY + cH + 6, 3, INK, 0);
+drawText(cv, 'KING AI RULES', cX(1), cY + cH + 6, 3, INK, 0);
+drawText(cv, 'CHOI: 3 GUILTY', cX(2), cY + cH + 6, 3, INK, 0);
+drawText(cv, 'NVIDIA GRILLED', cX(3), cY + cH + 6, 3, INK, 0);
+drawText(cv, 'REPO UP TO 6%', cX(0), cY + cH + 30, 2, INK_SOFT, 0);
+drawText(cv, 'TECH GIANTS BACK PLAN', cX(1), cY + cH + 30, 2, INK_SOFT, 0);
+drawText(cv, 'HONG KONG VERDICT', cX(2), cY + cH + 30, 2, INK_SOFT, 0);
+drawText(cv, 'WILLFUL BLINDNESS', cX(3), cY + cH + 30, 2, INK_SOFT, 0);
+cv.fillRect(44, 906, W - 88, 2, RULE);
 
-// ticker: eight further verified headlines of the day
-drawTextLeft(cv, 'ALSO TODAY:', 44, 910, 2, RED, 1);
-drawTextLeft(cv, 'TRUMP REJECTS IRAN DEAL  |  TUNISIA BOAT SINKS, 23 DEAD', 44, 930, 2, INK, 1);
-drawTextLeft(cv, 'CUBA PROTESTS LEAFLET DROP  |  ETHIOPIA PICKS PRESIDENT SYSTEM', 44, 948, 2, INK, 1);
-drawTextLeft(cv, 'SUPREME COURT CLEARS EXECUTION  |  TAYBEH LIGHTS CHRISTMAS TREE', 44, 966, 2, INK, 1);
+// ticker: six further verified headlines of the day, set large enough to read
+drawTextLeft(cv, 'TUNISIA BOAT SINKS, 23 DEAD | CUBA PROTESTS LEAFLET DROP', 44, 912, 3, INK, 0);
+drawTextLeft(cv, 'ETHIOPIA PICKS PRESIDENT SYSTEM | BITCOIN SINKS 13.8%', 44, 936, 3, INK, 0);
+drawTextLeft(cv, 'US LOST 6,000 JOBS IN NOVEMBER | NOVEMBER 2.05C RECORD', 44, 960, 3, INK, 0);
 
 // footer strip naming the day again for the judge
 cv.fillRect(44, 984, W - 88, 1, RULE);
