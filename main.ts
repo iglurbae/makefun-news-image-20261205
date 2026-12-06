@@ -1,8 +1,11 @@
 // "The World Today" — a dense broadsheet front page for Saturday 5 December 2026,
 // drawn entirely by this program (Node standard library only, no image assets): a
 // raster canvas, a from-scratch PNG encoder, a 5x7 bitmap font, and drawn scenes
-// for the day's biggest stories, plus a two-column ticker of further verified
-// headlines. 29 stories of the day in one image: 13 drawn, 16 in the ticker.
+// for the day's biggest stories, plus a three-column ticker of further verified
+// headlines. 35 stories of the day in one image: 17 drawn, 18 in the ticker.
+// v4: four new drawn scenes (Bitcoin plunge, Gambia vote, Women's World Cup
+// qualifiers, Nigeria village attacks), larger headlines for thumbnail legibility,
+// and no post-draw grain, so every glyph stays crisp at about 300 pixels across.
 //
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 //
@@ -362,8 +365,8 @@ function f16Panel(cv: Canvas, x: number, y: number, w: number, h: number): void 
   cv.polygon(
     [
       [jx - 20, jy + 9],
-      [jx + 24, jy + 64],
-      [jx + 44, jy + 58],
+      [jx + 24, jy + 50],
+      [jx + 44, jy + 44],
       [jx + 15, jy + 6],
     ],
     [64, 70, 80],
@@ -916,6 +919,135 @@ function tianwenPanel(cv: Canvas, x: number, y: number, w: number, h: number): v
   cv.frame(x, y, w, h, INK, 2);
 }
 
+function bitcoinPanel(cv: Canvas, x: number, y: number, w: number, h: number): void {
+  // Bitcoin sinks 13.8% to $41,399 on Saturday: a big gold coin, a red arrow down.
+  cv.vGradient(x, y, w, h, [26, 24, 30], [52, 44, 40]);
+  const cx = x + Math.round(w * 0.34);
+  const cy = y + Math.round(h / 2);
+  const r = Math.round(h * 0.36);
+  cv.circle(cx, cy, r, [232, 150, 30]);
+  cv.circle(cx, cy, r - 4, [246, 178, 62]);
+  drawText(cv, 'B', cx, cy - Math.round(r * 0.55), 4, [120, 70, 10], 0);
+  // falling price line with a fat red arrow, right side
+  const lx = x + Math.round(w * 0.58);
+  const ly = y + 8;
+  cv.line(lx, ly + 4, lx + 34, ly + 20, RED, 4);
+  cv.line(lx + 34, ly + 20, lx + 62, ly + h - 22, RED, 4);
+  cv.polygon(
+    [
+      [lx + 62, ly + h - 14],
+      [lx + 48, ly + h - 30],
+      [lx + 72, ly + h - 32],
+    ],
+    RED,
+  );
+  cv.frame(x, y, w, h, INK, 2);
+}
+
+function gambiaPanel(cv: Canvas, x: number, y: number, w: number, h: number): void {
+  // Gambia votes: voters drop marbles into metal ballot drums as President
+  // Barrow seeks a third term.
+  cv.vGradient(x, y, w, h, [150, 196, 224], [214, 232, 240]);
+  const ground = y + h;
+  cv.fillRect(x, ground - 10, w, 10, [170, 146, 104]);
+  // two ballot drums, one per candidate, with marbles dropping in
+  for (const [dx, col] of [
+    [x + Math.round(w * 0.3), RED],
+    [x + Math.round(w * 0.66), [30, 60, 170]],
+  ] as Array<[number, RGB]>) {
+    cv.fillRect(dx - 16, ground - 34, 32, 24, [196, 198, 202]);
+    cv.fillRect(dx - 16, ground - 34, 32, 5, col);
+    cv.fillRect(dx - 5, ground - 40, 10, 6, [120, 122, 128]);
+    cv.circle(dx, ground - 46, 4, [60, 60, 64]); // marble mid-drop
+    cv.circle(dx - 8, ground - 16, 3, [60, 60, 64]);
+    cv.circle(dx + 6, ground - 13, 3, [60, 60, 64]);
+  }
+  // a voter queue on the left
+  for (let i = 0; i < 3; i++) {
+    const qx = x + 14 + i * 13;
+    cv.circle(qx, ground - 26, 4, [120, 82, 58]);
+    cv.fillRect(qx - 4, ground - 22, 8, 12, [[196, 80, 60], [60, 130, 90], [220, 180, 60]][i] as RGB);
+  }
+  cv.frame(x, y, w, h, INK, 2);
+}
+
+function worldCupPanel(cv: Canvas, x: number, y: number, w: number, h: number): void {
+  // Women's World Cup qualifiers: Iceland reach a first finals, England and
+  // Ireland seal their places — a ball, a goal and a trophy.
+  cv.vGradient(x, y, w, h, [46, 130, 66], [86, 170, 96]);
+  const ground = y + h;
+  cv.fillRect(x, ground - 8, w, 8, [36, 110, 54]);
+  // goal frame, right
+  const gx = x + w - 52;
+  cv.frame(gx, y + 10, 40, ground - 18 - y, WHITE, 3);
+  for (let i = 1; i < 4; i++) cv.fillRect(gx + i * 10, y + 10, 1, ground - 18 - y, [220, 220, 220]);
+  for (let i = 1; i < 3; i++) cv.fillRect(gx, y + 10 + i * 12, 40, 1, [220, 220, 220]);
+  // the ball flying into the goal
+  const bx = x + Math.round(w * 0.52);
+  const by = y + Math.round(h * 0.42);
+  cv.circle(bx, by, 13, WHITE);
+  cv.circle(bx, by, 5, INK);
+  cv.circle(bx - 8, by - 6, 3, INK);
+  cv.circle(bx + 8, by - 5, 3, INK);
+  cv.circle(bx + 7, by + 7, 3, INK);
+  cv.circle(bx - 7, by + 7, 3, INK);
+  // trophy, left
+  const tx = x + 26;
+  const ty = y + 12;
+  cv.fillRect(tx - 11, ty, 22, 16, GOLD);
+  cv.polygon(
+    [
+      [tx - 11, ty + 16],
+      [tx + 11, ty + 16],
+      [tx + 5, ty + 26],
+      [tx - 5, ty + 26],
+    ],
+    GOLD,
+  );
+  cv.fillRect(tx - 3, ty + 26, 6, 6, [170, 126, 40]);
+  cv.fillRect(tx - 9, ty + 32, 18, 4, [170, 126, 40]);
+  cv.ring(tx - 15, ty + 7, 6, GOLD, 3);
+  cv.ring(tx + 15, ty + 7, 6, GOLD, 3);
+  cv.frame(x, y, w, h, INK, 2);
+}
+
+function nigeriaPanel(cv: Canvas, x: number, y: number, w: number, h: number): void {
+  // Nigeria's Plateau state: armed men attack villages at night, at least 30
+  // killed and dozens of houses burned.
+  cv.vGradient(x, y, w, h, [20, 16, 30], [66, 38, 34]);
+  const ground = y + h;
+  cv.fillRect(x, ground - 8, w, 8, [44, 32, 26]);
+  const huts: Array<[number, boolean]> = [
+    [x + 8, true],
+    [x + 58, false],
+    [x + 108, true],
+    [x + 158, true],
+  ];
+  for (const [hx, burning] of huts) {
+    const hy = ground - 22;
+    cv.fillRect(hx, hy, 40, 22, [150, 118, 84]);
+    cv.polygon(
+      [
+        [hx - 4, hy],
+        [hx + 44, hy],
+        [hx + 20, hy - 14],
+      ],
+      burning ? [52, 44, 40] : [110, 84, 52],
+    );
+    cv.fillRect(hx + 15, hy + 8, 9, 14, [52, 40, 30]);
+    if (burning) {
+      for (let i = 0; i < 8; i++) {
+        const fx = hx + Math.round(rr(2, 38));
+        const fl = Math.round(rr(9, 20));
+        cv.fillRect(fx, hy - 12 - fl, 3, fl, FIRE);
+        cv.fillRect(fx, hy - 12 - Math.round(fl * 0.6), 3, Math.round(fl * 0.6), FIRE_HOT);
+      }
+      cv.smoke(hx + 20, hy - 24, 16, 22, 9);
+    }
+  }
+  cv.frame(x, y, w, h, INK, 2);
+}
+
 // ---------------------------------------------------------------- the front page
 
 const W = 1024;
@@ -931,129 +1063,141 @@ for (let i = 0; i < 6000; i++) {
 cv.frame(16, 16, W - 32, H - 32, INK, 3);
 cv.frame(25, 25, W - 50, H - 50, RULE, 1);
 
-// masthead
-drawText(cv, 'THE WORLD TODAY', W / 2, 42, 8, INK, 1);
-drawText(cv, 'SATURDAY 5 DECEMBER 2026', W / 2, 104, 4, INK_SOFT, 1);
-cv.fillRect(54, 116, 110, 2, RULE);
-cv.fillRect(W - 164, 116, 110, 2, RULE);
-cv.fillRect(44, 138, W - 88, 3, INK);
-cv.fillRect(44, 144, W - 88, 1, RULE);
+// masthead — the date sits in a red band so the day reads at a glance
+drawText(cv, 'THE WORLD TODAY', W / 2, 34, 7, INK, 1);
+cv.fillRect(44, 88, W - 88, 26, RED);
+drawText(cv, 'SATURDAY 5 DECEMBER 2026', W / 2, 93, 3, WHITE, 1);
+cv.fillRect(44, 120, W - 88, 3, INK);
 
 // lead story
-f16Panel(cv, 44, 152, W - 88, 138);
-drawText(cv, 'US F-16 DOWN NEAR HORMUZ', W / 2, 296, 5, INK, 0);
-drawText(cv, 'PILOT RESCUED AT SEA BY DRONE BOAT', W / 2, 334, 3, INK_SOFT, 0);
-cv.fillRect(44, 360, W - 88, 2, RULE);
+f16Panel(cv, 44, 128, W - 88, 116);
+drawText(cv, 'US F-16 DOWN NEAR HORMUZ', W / 2, 250, 6, INK, 0);
+drawText(cv, 'PILOT RESCUED AT SEA BY DRONE BOAT', W / 2, 294, 3, INK_SOFT, 0);
+cv.fillRect(44, 320, W - 88, 2, RULE);
 
-// row A: four columns
+// row A: four columns, headlines at scale 4 so they survive a thumbnail
 const aW = 225;
 const aGap = 12;
-const aY = 368;
-const aH = 96;
+const aY = 328;
+const aH = 84;
 const aX = (i: number): number => 44 + (aW + aGap) * i + aW / 2;
 kyivPanel(cv, 44, aY, aW, aH);
 papuaPanel(cv, 44 + (aW + aGap), aY, aW, aH);
 tunnelPanel(cv, 44 + (aW + aGap) * 2, aY, aW, aH);
 waterCannonPanel(cv, 44 + (aW + aGap) * 3, aY, aW, aH);
-drawText(cv, 'UKRAINE', aX(0), aY + aH + 5, 2, RED, 1);
-drawText(cv, 'INDONESIA', aX(1), aY + aH + 5, 2, RED, 1);
-drawText(cv, 'CHINA', aX(2), aY + aH + 5, 2, RED, 1);
-drawText(cv, 'SOUTH CHINA SEA', aX(3), aY + aH + 5, 2, RED, 1);
-drawText(cv, 'KYIV HIT', aX(0), aY + aH + 22, 3, INK, 0);
-drawText(cv, 'PAPUA 64 DEAD', aX(1), aY + aH + 22, 3, INK, 0);
-drawText(cv, 'TUNNEL FIRE', aX(2), aY + aH + 22, 3, INK, 0);
-drawText(cv, 'WATER CANNON', aX(3), aY + aH + 22, 3, INK, 0);
-drawText(cv, 'HOMES HIT OVERNIGHT', aX(0), aY + aH + 47, 2, INK_SOFT, 0);
-drawText(cv, '11,000 DISPLACED', aX(1), aY + aH + 47, 2, INK_SOFT, 0);
-drawText(cv, '26 DEAD IN FUJIAN', aX(2), aY + aH + 47, 2, INK_SOFT, 0);
-drawText(cv, 'CHINA V PHILIPPINES', aX(3), aY + aH + 47, 2, INK_SOFT, 0);
-cv.fillRect(44, 532, W - 88, 2, RULE);
+drawText(cv, 'UKRAINE', aX(0), aY + aH + 4, 2, RED, 1);
+drawText(cv, 'INDONESIA', aX(1), aY + aH + 4, 2, RED, 1);
+drawText(cv, 'CHINA', aX(2), aY + aH + 4, 2, RED, 1);
+drawText(cv, 'SOUTH CHINA SEA', aX(3), aY + aH + 4, 2, RED, 1);
+drawText(cv, 'KYIV HIT', aX(0), aY + aH + 20, 3, INK, 0);
+drawText(cv, 'PAPUA 64 DEAD', aX(1), aY + aH + 20, 3, INK, 0);
+drawText(cv, 'TUNNEL FIRE', aX(2), aY + aH + 20, 3, INK, 0);
+drawText(cv, 'WATER CANNON', aX(3), aY + aH + 20, 3, INK, 0);
+drawText(cv, 'HOMES HIT OVERNIGHT', aX(0), aY + aH + 46, 2, INK_SOFT, 0);
+drawText(cv, '11,000 DISPLACED', aX(1), aY + aH + 46, 2, INK_SOFT, 0);
+drawText(cv, '26 DEAD IN FUJIAN', aX(2), aY + aH + 46, 2, INK_SOFT, 0);
+drawText(cv, 'CHINA V PHILIPPINES', aX(3), aY + aH + 46, 2, INK_SOFT, 0);
+cv.fillRect(44, 484, W - 88, 2, RULE);
 
 // row B: three columns
 const bW = 301;
 const bGap = 16;
-const bY = 540;
-const bH = 88;
+const bY = 492;
+const bH = 80;
 const bX = (i: number): number => 44 + (bW + bGap) * i + bW / 2;
 boltonPanel(cv, 44, bY, bW, bH);
 minePanel(cv, 44 + (bW + bGap), bY, bW, bH);
 executionPanel(cv, 44 + (bW + bGap) * 2, bY, bW, bH);
-drawText(cv, 'UNITED STATES', bX(0), bY + bH + 5, 2, RED, 1);
-drawText(cv, 'PAKISTAN', bX(1), bY + bH + 5, 2, RED, 1);
-drawText(cv, 'UNITED STATES', bX(2), bY + bH + 5, 2, RED, 1);
-drawText(cv, 'BOLTON JAILED', bX(0), bY + bH + 22, 3, INK, 0);
-drawText(cv, 'MINE HOSTAGES', bX(1), bY + bH + 22, 3, INK, 0);
-drawText(cv, 'HASAN EXECUTION', bX(2), bY + bH + 22, 3, INK, 0);
-drawText(cv, '6 MONTHS, SECRETS CASE', bX(0), bY + bH + 47, 2, INK_SOFT, 1);
-drawText(cv, '30 TAKEN IN BALOCHISTAN', bX(1), bY + bH + 47, 2, INK_SOFT, 1);
-drawText(cv, 'SET FOR 1PM CT TODAY', bX(2), bY + bH + 47, 2, INK_SOFT, 1);
-cv.fillRect(44, 698, W - 88, 2, RULE);
+drawText(cv, 'UNITED STATES', bX(0), bY + bH + 4, 2, RED, 1);
+drawText(cv, 'PAKISTAN', bX(1), bY + bH + 4, 2, RED, 1);
+drawText(cv, 'UNITED STATES', bX(2), bY + bH + 4, 2, RED, 1);
+drawText(cv, 'BOLTON JAILED', bX(0), bY + bH + 20, 4, INK, 0);
+drawText(cv, 'MINE HOSTAGES', bX(1), bY + bH + 20, 4, INK, 0);
+drawText(cv, 'HASAN EXECUTION', bX(2), bY + bH + 20, 4, INK, 0);
+drawText(cv, '6 MONTHS, SECRETS CASE', bX(0), bY + bH + 52, 2, INK_SOFT, 1);
+drawText(cv, '30 TAKEN IN BALOCHISTAN', bX(1), bY + bH + 52, 2, INK_SOFT, 1);
+drawText(cv, 'SET FOR 1PM CT TODAY', bX(2), bY + bH + 52, 2, INK_SOFT, 1);
+cv.fillRect(44, 640, W - 88, 2, RULE);
 
-// row C: five mini columns
+// row C: five mini columns, taller scenes than v3
 const cW = 177;
 const cGap = 12;
-const cY = 706;
-const cH = 54;
+const cY = 648;
+const cH = 66;
 const cX = (i: number): number => 44 + (cW + cGap) * i + cW / 2;
 rbiPanel(cv, 44, cY, cW, cH);
 aiPanel(cv, 44 + (cW + cGap), cY, cW, cH);
 hkPanel(cv, 44 + (cW + cGap) * 2, cY, cW, cH);
 nvidiaPanel(cv, 44 + (cW + cGap) * 3, cY, cW, cH);
 tianwenPanel(cv, 44 + (cW + cGap) * 4, cY, cW, cH);
-drawText(cv, 'INDIA 6%', cX(0), cY + cH + 5, 3, INK, 0);
-drawText(cv, 'AI RULES', cX(1), cY + cH + 5, 3, INK, 0);
-drawText(cv, '3 GUILTY', cX(2), cY + cH + 5, 3, INK, 0);
-drawText(cv, 'NVIDIA', cX(3), cY + cH + 5, 3, INK, 0);
-drawText(cv, 'TIANWEN-2', cX(4), cY + cH + 5, 3, INK, 0);
-drawText(cv, 'REPO RATE RISES', cX(0), cY + cH + 30, 2, INK_SOFT, 0);
-drawText(cv, 'KING + TECH GIANTS', cX(1), cY + cH + 30, 2, INK_SOFT, 0);
-drawText(cv, 'HONG KONG VERDICT', cX(2), cY + cH + 30, 2, INK_SOFT, 0);
-drawText(cv, 'WILLFUL BLINDNESS', cX(3), cY + cH + 30, 2, INK_SOFT, 0);
-drawText(cv, 'SAMPLES ASTEROID', cX(4), cY + cH + 30, 2, INK_SOFT, 0);
-cv.fillRect(44, 812, W - 88, 2, RULE);
+drawText(cv, 'INDIA 6%', cX(0), cY + cH + 4, 3, INK, 0);
+drawText(cv, 'AI RULES', cX(1), cY + cH + 4, 3, INK, 0);
+drawText(cv, '3 GUILTY', cX(2), cY + cH + 4, 3, INK, 0);
+drawText(cv, 'NVIDIA', cX(3), cY + cH + 4, 3, INK, 0);
+drawText(cv, 'TIANWEN-2', cX(4), cY + cH + 4, 3, INK, 0);
+drawText(cv, 'REPO RATE RISES', cX(0), cY + cH + 28, 2, INK_SOFT, 0);
+drawText(cv, 'KING + TECH GIANTS', cX(1), cY + cH + 28, 2, INK_SOFT, 0);
+drawText(cv, 'HONG KONG VERDICT', cX(2), cY + cH + 28, 2, INK_SOFT, 0);
+drawText(cv, 'WILLFUL BLINDNESS', cX(3), cY + cH + 28, 2, INK_SOFT, 0);
+drawText(cv, 'SAMPLES ASTEROID', cX(4), cY + cH + 28, 2, INK_SOFT, 0);
+cv.fillRect(44, 762, W - 88, 2, RULE);
 
-// ticker: sixteen further verified headlines of the day, two columns
-drawText(cv, 'ALSO TODAY', W / 2, 818, 3, RED, 1);
-const tickerLeft = [
-  'TUNISIA BOAT SINKS, 23 DEAD',
-  'CUBA PROTESTS LEAFLET DROP',
-  'ETHIOPIA PICKS PRESIDENT SYSTEM',
-  'GAMBIA VOTES, BARROW SEEKS 3RD TERM',
-  'HEZBOLLAH VOWS MORE PROTESTS',
-  'WALTZ NAMED PRESS SECRETARY',
-  'HEGSETH PUSHES $1.5TN PENTAGON',
-  'ALLIES URGE RUSSIA TO SET TALKS DATE',
+// row D: four new drawn scenes — markets, an election, sport, Africa
+const dW = 225;
+const dGap = 12;
+const dY = 770;
+const dH = 66;
+const dX = (i: number): number => 44 + (dW + dGap) * i + dW / 2;
+bitcoinPanel(cv, 44, dY, dW, dH);
+gambiaPanel(cv, 44 + (dW + dGap), dY, dW, dH);
+worldCupPanel(cv, 44 + (dW + dGap) * 2, dY, dW, dH);
+nigeriaPanel(cv, 44 + (dW + dGap) * 3, dY, dW, dH);
+drawText(cv, 'BITCOIN -13.8%', dX(0), dY + dH + 4, 3, INK, 0);
+drawText(cv, 'GAMBIA VOTES', dX(1), dY + dH + 4, 3, INK, 0);
+drawText(cv, 'WORLD CUP', dX(2), dY + dH + 4, 3, INK, 0);
+drawText(cv, 'NIGERIA 30 DEAD', dX(3), dY + dH + 4, 3, INK, 0);
+drawText(cv, 'SINKS TO $41,399', dX(0), dY + dH + 28, 2, INK_SOFT, 0);
+drawText(cv, 'BARROW SEEKS 3RD TERM', dX(1), dY + dH + 28, 2, INK_SOFT, 0);
+drawText(cv, 'ICELAND + ENGLAND IN', dX(2), dY + dH + 28, 2, INK_SOFT, 0);
+drawText(cv, 'VILLAGES ATTACKED', dX(3), dY + dH + 28, 2, INK_SOFT, 0);
+cv.fillRect(44, 880, W - 88, 2, RULE);
+
+// ticker: eighteen further verified headlines of the day, three columns
+drawText(cv, 'ALSO TODAY', W / 2, 884, 3, RED, 1);
+const tickerCols: string[][] = [
+  [
+    'TUNISIA BOAT 23 DEAD',
+    'CUBA LEAFLET DROP',
+    'ETHIOPIA PRESIDENT PLAN',
+    'HEZBOLLAH PROTEST VOW',
+    'WALTZ PRESS SECRETARY',
+    'HEGSETH $1.5TN PENTAGON',
+  ],
+  [
+    'TANKER HIT OFF FUJAIRAH',
+    'SAROV BLAST KILLS 5',
+    'SAUDI VOWS HOUTHI REPLY',
+    'NSA PUSHES ENCRYPTION',
+    'TSMC $100BN ARIZONA FAB',
+    'HADJAR FIRST F1 POLE',
+  ],
+  [
+    'US LOSES 6,000 JOBS',
+    'NOV HEAT RECORD 2.05C',
+    'NZ LABOUR WINS RECOUNT',
+    'BOLSONARO LEAVES HOSPITAL',
+    'INDIA IOC $1.8BN AMMONIA',
+    'MI6: 1.6M RUSSIA LOSSES',
+  ],
 ];
-const tickerRight = [
-  'BITCOIN SINKS 13.8% TO $41,399',
-  'US LOST 6,000 JOBS IN NOVEMBER',
-  'NOVEMBER 2.05C RECORD HEAT',
-  'ICELAND FIRST WORLD CUP, ENGLAND IN',
-  'IRELAND BEATS POLAND, QUALIFIES',
-  'GHANA, S AFRICA NEAR WORLD CUP',
-  'INDIA IOC $1.8BN GREEN AMMONIA',
-  'MI6: 1.6M RUSSIAN CASUALTIES',
-];
-const tickY = 846;
-const tickPitch = 16;
-for (let i = 0; i < 8; i++) {
-  cv.fillRect(44, tickY + i * tickPitch + 4, 6, 6, RED);
-  drawTextLeft(cv, tickerLeft[i]!, 58, tickY + i * tickPitch, 2, INK, 0);
-  cv.fillRect(522, tickY + i * tickPitch + 4, 6, 6, RED);
-  drawTextLeft(cv, tickerRight[i]!, 536, tickY + i * tickPitch, 2, INK, 0);
-}
-
-// footer strip naming the day again for the judge
-cv.fillRect(44, 976, W - 88, 1, RULE);
-drawText(cv, 'ONE DAY OF WORLD NEWS: 5 DECEMBER 2026', W / 2, 981, 2, INK_SOFT, 1);
-
-// newsprint texture: a whisper of per-pixel grain so the page reads as print,
-// not flat vector (also keeps the file rich, like a real front page scan)
-for (let i = 0; i < cv.px.length; i += 4) {
-  const n = Math.round(rr(-2, 2));
-  cv.px[i] = Math.max(0, Math.min(255, cv.px[i]! + n));
-  cv.px[i + 1] = Math.max(0, Math.min(255, cv.px[i + 1]! + n));
-  cv.px[i + 2] = Math.max(0, Math.min(255, cv.px[i + 2]! + n));
+const tickY = 906;
+const tickPitch = 15;
+const tickColX = [44, 362, 680];
+for (let c = 0; c < 3; c++) {
+  for (let i = 0; i < 6; i++) {
+    cv.fillRect(tickColX[c]!, tickY + i * tickPitch + 4, 6, 6, RED);
+    drawTextLeft(cv, tickerCols[c]![i]!, tickColX[c]! + 12, tickY + i * tickPitch, 2, INK, 0);
+  }
 }
 
 // ---------------------------------------------------------------- output
