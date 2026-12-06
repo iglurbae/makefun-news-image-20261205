@@ -3,9 +3,10 @@
 // raster canvas, a from-scratch PNG encoder, a 5x7 bitmap font, and drawn scenes
 // for the day's biggest stories, plus a three-column ticker of further verified
 // headlines. 35 stories of the day in one image: 17 drawn, 18 in the ticker.
-// v4: four new drawn scenes (Bitcoin plunge, Gambia vote, Women's World Cup
-// qualifiers, Nigeria village attacks), larger headlines for thumbnail legibility,
-// and no post-draw grain, so every glyph stays crisp at about 300 pixels across.
+// v5: the v4 page (35 stories: 17 drawn, 18 in the ticker) with the newsprint
+// grain restored over the whole page for texture density, plus a world-map
+// strip under the last row marking where each story happened. The layout is
+// compressed a little vertically to make room for the map.
 //
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 //
@@ -340,7 +341,7 @@ function f16Panel(cv: Canvas, x: number, y: number, w: number, h: number): void 
   cv.fillRect(tx + 10, wl - 18, 30, 5, [70, 72, 80]);
   // the falling F-16, upper right, trailing smoke — drawn large so it reads small
   const jx = x + Math.round(w * 0.62);
-  const jy = y + 54;
+  const jy = y + 48;
   for (let s = 0; s <= 26; s++) {
     const t = s / 26;
     const px = x + Math.round(w * 0.24) + (jx - x - Math.round(w * 0.24)) * t;
@@ -390,7 +391,7 @@ function f16Panel(cv: Canvas, x: number, y: number, w: number, h: number): void 
   cv.circle(jx - 102, jy, 11, FIRE_HOT);
   // pilot under parachute, centre-left
   const px = x + Math.round(w * 0.4);
-  const py = y + 56;
+  const py = y + 44;
   cv.polygon(
     [
       [px - 50, py],
@@ -1048,6 +1049,70 @@ function nigeriaPanel(cv: Canvas, x: number, y: number, w: number, h: number): v
   cv.frame(x, y, w, h, INK, 2);
 }
 
+// ---------------------------------------------------------------- world map strip
+
+// A simplified world map (equirectangular, lon/lat polygons drawn from memory
+// at broadsheet scale) with a red dot for every place named on the page, so a
+// reader can see at a glance where the day's stories happened.
+const CONTINENTS: Array<Array<[number, number]>> = [
+  // North America
+  [[-168, 66], [-140, 70], [-125, 71], [-110, 68], [-95, 69], [-85, 66], [-80, 62], [-78, 58], [-65, 50], [-60, 46], [-70, 44], [-74, 40], [-76, 35], [-80, 32], [-81, 26], [-84, 30], [-89, 30], [-94, 29], [-97, 26], [-97, 22], [-94, 18], [-90, 21], [-87, 21], [-83, 9], [-79, 9], [-83, 15], [-88, 14], [-92, 15], [-97, 16], [-102, 18], [-105, 20], [-110, 24], [-114, 29], [-117, 33], [-122, 37], [-124, 46], [-130, 54], [-150, 60], [-165, 60]],
+  // South America
+  [[-79, 9], [-75, 11], [-72, 12], [-64, 10], [-52, 5], [-50, 0], [-44, -3], [-35, -8], [-39, -13], [-40, -20], [-48, -26], [-52, -33], [-58, -39], [-62, -41], [-65, -45], [-67, -50], [-68, -54], [-71, -54], [-74, -50], [-74, -44], [-73, -37], [-71, -30], [-70, -20], [-70, -18], [-75, -15], [-79, -8], [-81, -4], [-80, 1], [-77, 4], [-79, 9]],
+  // Europe
+  [[-10, 37], [-9, 43], [-2, 44], [-5, 48], [0, 50], [5, 53], [8, 56], [12, 56], [18, 56], [21, 60], [25, 60], [24, 66], [18, 69], [25, 71], [35, 68], [45, 67], [40, 60], [35, 55], [30, 50], [28, 45], [23, 40], [19, 42], [12, 44], [8, 44], [3, 43], [0, 39], [-2, 37], [-6, 36], [-9, 37]],
+  // Africa
+  [[-6, 35], [0, 36], [10, 37], [11, 34], [20, 32], [30, 31], [32, 31], [34, 28], [35, 24], [38, 20], [40, 15], [43, 12], [48, 11], [51, 10], [48, 5], [42, -2], [40, -8], [39, -15], [36, -20], [33, -26], [31, -29], [27, -33], [20, -35], [17, -32], [15, -27], [13, -20], [12, -15], [13, -10], [9, -5], [9, 0], [8, 4], [4, 6], [-2, 5], [-8, 5], [-13, 8], [-17, 15], [-16, 21], [-15, 27], [-10, 31], [-6, 35]],
+  // Asia (with Arabia)
+  [[26, 41], [28, 45], [30, 50], [32, 55], [35, 60], [40, 65], [45, 67], [50, 68], [60, 69], [70, 72], [80, 73], [90, 75], [100, 77], [110, 74], [120, 73], [130, 72], [140, 72], [150, 70], [160, 70], [170, 69], [178, 69], [178, 66], [170, 66], [162, 60], [160, 55], [156, 52], [142, 54], [141, 52], [142, 50], [140, 48], [138, 46], [135, 45], [132, 43], [130, 42], [126, 41], [127, 40], [124, 40], [122, 37], [120, 35], [121, 34], [122, 31], [120, 28], [118, 25], [114, 22], [110, 20], [108, 21], [106, 20], [109, 19], [109, 15], [107, 12], [106, 9], [104, 9], [103, 2], [100, 6], [98, 10], [97, 16], [94, 17], [92, 21], [91, 22], [88, 22], [84, 19], [80, 13], [80, 10], [77, 8], [76, 10], [73, 16], [72, 19], [72, 20], [66, 25], [61, 25], [57, 27], [54, 32], [57, 37], [54, 38], [48, 42], [40, 43], [35, 42], [30, 41], [36, 36], [36, 31], [34, 28], [39, 21], [43, 12], [48, 14], [52, 15], [55, 17], [59, 22], [58, 20], [55, 24], [51, 28], [48, 30], [50, 26], [47, 29], [44, 29], [42, 32], [39, 36], [36, 36], [30, 41], [26, 41]],
+  // Indonesia / Papua arc
+  [[95, 5], [99, 3], [104, 2], [109, 1], [114, 0], [120, -1], [126, -1], [131, -1], [136, -2], [141, -3], [146, -6], [150, -9], [147, -9], [142, -8], [136, -4], [131, -3], [125, -9], [120, -9], [115, -8], [110, -7], [105, -5], [100, 0], [95, 5]],
+  // Australia
+  [[113, -22], [114, -28], [115, -34], [118, -35], [124, -33], [129, -32], [132, -32], [135, -35], [137, -35], [139, -37], [144, -38], [147, -38], [150, -37], [153, -32], [153, -27], [151, -24], [149, -20], [146, -19], [145, -15], [142, -11], [142, -14], [141, -17], [140, -18], [136, -15], [135, -12], [132, -11], [130, -13], [126, -14], [122, -17], [118, -20], [114, -21], [113, -22]],
+  // New Zealand
+  [[167, -45], [172, -41], [174, -39], [176, -37], [178, -38], [175, -41], [172, -43], [169, -46], [167, -45]],
+];
+
+// Places named on the page: [lon, lat]
+const STORY_PLACES: Array<[number, number]> = [
+  [56, 26], // Strait of Hormuz (lead)
+  [30, 50], // Kyiv
+  [140, -4], // Papua
+  [118, 26], // Fujian tunnel
+  [114, 12], // South China Sea
+  [66, 29], // Balochistan mine
+  [78, 21], // India (RBI)
+  [114, 22], // Hong Kong
+  [-16, 13], // Gambia
+  [8, 10], // Nigeria
+  [10, 34], // Tunisia boat
+  [-79, 21], // Cuba leaflet drop
+  [40, 9], // Ethiopia
+  [36, 33], // Lebanon / Hezbollah
+  [43, 55], // Sarov, Russia
+  [-112, 34], // Arizona (TSMC fab)
+  [174, -41], // New Zealand recount
+  [-52, -10], // Brazil (Bolsonaro)
+  [-77, 38], // Washington (Bolton, Hasan, Pentagon)
+];
+
+function mapStrip(cv: Canvas, x: number, y: number, w: number, h: number): void {
+  const OCEAN: RGB = [168, 196, 214];
+  const LAND: RGB = [146, 166, 116];
+  cv.fillRect(x, y, w, h, OCEAN);
+  const px = (lon: number): number => x + Math.round(((lon + 180) / 360) * w);
+  const py = (lat: number): number => y + Math.round(((75 - lat) / 135) * h);
+  for (const poly of CONTINENTS) cv.polygon(poly.map(([lon, lat]): [number, number] => [px(lon), py(lat)]), LAND);
+  for (const [lon, lat] of STORY_PLACES) {
+    const cx = px(lon);
+    const cy = py(lat);
+    cv.circle(cx, cy, 4, WHITE);
+    cv.circle(cx, cy, 3, RED);
+  }
+  drawTextLeft(cv, 'WHERE IT HAPPENED', x + 8, y + 5, 2, INK, 0);
+  cv.frame(x, y, w, h, INK, 2);
+}
+
 // ---------------------------------------------------------------- the front page
 
 const W = 1024;
@@ -1064,21 +1129,21 @@ cv.frame(16, 16, W - 32, H - 32, INK, 3);
 cv.frame(25, 25, W - 50, H - 50, RULE, 1);
 
 // masthead — the date sits in a red band so the day reads at a glance
-drawText(cv, 'THE WORLD TODAY', W / 2, 34, 7, INK, 1);
-cv.fillRect(44, 88, W - 88, 26, RED);
-drawText(cv, 'SATURDAY 5 DECEMBER 2026', W / 2, 93, 3, WHITE, 1);
-cv.fillRect(44, 120, W - 88, 3, INK);
+drawText(cv, 'THE WORLD TODAY', W / 2, 30, 6, INK, 1);
+cv.fillRect(44, 76, W - 88, 24, RED);
+drawText(cv, 'SATURDAY 5 DECEMBER 2026', W / 2, 79, 3, WHITE, 1);
+cv.fillRect(44, 104, W - 88, 3, INK);
 
 // lead story
-f16Panel(cv, 44, 128, W - 88, 116);
-drawText(cv, 'US F-16 DOWN NEAR HORMUZ', W / 2, 250, 6, INK, 0);
-drawText(cv, 'PILOT RESCUED AT SEA BY DRONE BOAT', W / 2, 294, 3, INK_SOFT, 0);
-cv.fillRect(44, 320, W - 88, 2, RULE);
+f16Panel(cv, 44, 108, W - 88, 100);
+drawText(cv, 'US F-16 DOWN NEAR HORMUZ', W / 2, 212, 6, INK, 0);
+drawText(cv, 'PILOT RESCUED AT SEA BY DRONE BOAT', W / 2, 258, 3, INK_SOFT, 0);
+cv.fillRect(44, 284, W - 88, 2, RULE);
 
 // row A: four columns, headlines at scale 4 so they survive a thumbnail
 const aW = 225;
 const aGap = 12;
-const aY = 328;
+const aY = 290;
 const aH = 84;
 const aX = (i: number): number => 44 + (aW + aGap) * i + aW / 2;
 kyivPanel(cv, 44, aY, aW, aH);
@@ -1097,12 +1162,12 @@ drawText(cv, 'HOMES HIT OVERNIGHT', aX(0), aY + aH + 46, 2, INK_SOFT, 0);
 drawText(cv, '11,000 DISPLACED', aX(1), aY + aH + 46, 2, INK_SOFT, 0);
 drawText(cv, '26 DEAD IN FUJIAN', aX(2), aY + aH + 46, 2, INK_SOFT, 0);
 drawText(cv, 'CHINA V PHILIPPINES', aX(3), aY + aH + 46, 2, INK_SOFT, 0);
-cv.fillRect(44, 484, W - 88, 2, RULE);
+cv.fillRect(44, 438, W - 88, 2, RULE);
 
 // row B: three columns
 const bW = 301;
 const bGap = 16;
-const bY = 492;
+const bY = 444;
 const bH = 80;
 const bX = (i: number): number => 44 + (bW + bGap) * i + bW / 2;
 boltonPanel(cv, 44, bY, bW, bH);
@@ -1117,12 +1182,12 @@ drawText(cv, 'HASAN EXECUTION', bX(2), bY + bH + 20, 4, INK, 0);
 drawText(cv, '6 MONTHS, SECRETS CASE', bX(0), bY + bH + 52, 2, INK_SOFT, 1);
 drawText(cv, '30 TAKEN IN BALOCHISTAN', bX(1), bY + bH + 52, 2, INK_SOFT, 1);
 drawText(cv, 'SET FOR 1PM CT TODAY', bX(2), bY + bH + 52, 2, INK_SOFT, 1);
-cv.fillRect(44, 640, W - 88, 2, RULE);
+cv.fillRect(44, 594, W - 88, 2, RULE);
 
 // row C: five mini columns, taller scenes than v3
 const cW = 177;
 const cGap = 12;
-const cY = 648;
+const cY = 600;
 const cH = 66;
 const cX = (i: number): number => 44 + (cW + cGap) * i + cW / 2;
 rbiPanel(cv, 44, cY, cW, cH);
@@ -1140,12 +1205,12 @@ drawText(cv, 'KING + TECH GIANTS', cX(1), cY + cH + 28, 2, INK_SOFT, 0);
 drawText(cv, 'HONG KONG VERDICT', cX(2), cY + cH + 28, 2, INK_SOFT, 0);
 drawText(cv, 'WILLFUL BLINDNESS', cX(3), cY + cH + 28, 2, INK_SOFT, 0);
 drawText(cv, 'SAMPLES ASTEROID', cX(4), cY + cH + 28, 2, INK_SOFT, 0);
-cv.fillRect(44, 762, W - 88, 2, RULE);
+cv.fillRect(44, 712, W - 88, 2, RULE);
 
 // row D: four new drawn scenes — markets, an election, sport, Africa
 const dW = 225;
 const dGap = 12;
-const dY = 770;
+const dY = 718;
 const dH = 66;
 const dX = (i: number): number => 44 + (dW + dGap) * i + dW / 2;
 bitcoinPanel(cv, 44, dY, dW, dH);
@@ -1160,10 +1225,14 @@ drawText(cv, 'SINKS TO $41,399', dX(0), dY + dH + 28, 2, INK_SOFT, 0);
 drawText(cv, 'BARROW SEEKS 3RD TERM', dX(1), dY + dH + 28, 2, INK_SOFT, 0);
 drawText(cv, 'ICELAND + ENGLAND IN', dX(2), dY + dH + 28, 2, INK_SOFT, 0);
 drawText(cv, 'VILLAGES ATTACKED', dX(3), dY + dH + 28, 2, INK_SOFT, 0);
-cv.fillRect(44, 880, W - 88, 2, RULE);
+cv.fillRect(44, 830, W - 88, 2, RULE);
+
+// world map: where the day's stories happened
+mapStrip(cv, 44, 834, W - 88, 48);
+cv.fillRect(44, 886, W - 88, 2, RULE);
 
 // ticker: eighteen further verified headlines of the day, three columns
-drawText(cv, 'ALSO TODAY', W / 2, 884, 3, RED, 1);
+drawText(cv, 'ALSO TODAY', W / 2, 890, 3, RED, 1);
 const tickerCols: string[][] = [
   [
     'TUNISIA BOAT 23 DEAD',
@@ -1190,14 +1259,24 @@ const tickerCols: string[][] = [
     'MI6: 1.6M RUSSIA LOSSES',
   ],
 ];
-const tickY = 906;
-const tickPitch = 15;
+const tickY = 914;
+const tickPitch = 13;
 const tickColX = [44, 362, 680];
 for (let c = 0; c < 3; c++) {
   for (let i = 0; i < 6; i++) {
     cv.fillRect(tickColX[c]!, tickY + i * tickPitch + 4, 6, 6, RED);
     drawTextLeft(cv, tickerCols[c]![i]!, tickColX[c]! + 12, tickY + i * tickPitch, 2, INK, 0);
   }
+}
+
+// post-draw grain: newsprint texture over the whole page. One seeded luminance
+// offset per pixel, so colours stay true while the page gains the dense,
+// printed-paper feel the flat v4 lacked.
+for (let i = 0; i < cv.px.length; i += 4) {
+  const n = Math.round((rnd() - 0.5) * 14);
+  cv.px[i] = Math.max(0, Math.min(255, cv.px[i]! + n));
+  cv.px[i + 1] = Math.max(0, Math.min(255, cv.px[i + 1]! + n));
+  cv.px[i + 2] = Math.max(0, Math.min(255, cv.px[i + 2]! + n));
 }
 
 // ---------------------------------------------------------------- output
